@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fanout Radar</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon48.png" alt="" width="26" height="26">
+    <div class="brand">
+      <div class="name">Fanout Radar</div>
+      <div class="tag">Real AI search queries · any niche</div>
+    </div>
+    <button id="openDash" class="icon-btn" title="Open full dashboard">⤢</button>
+  </header>
+
+  <!-- First run: connect a sheet -->
+  <section id="setup" class="hidden">
+    <h2>Connect a Google Sheet <span class="opt">(optional)</span></h2>
+    <p class="fine">Only if you want answers sent to a Sheet automatically. You can always download an Excel report instead.</p>
+    <ol class="steps">
+      <li>Open the Google Sheet you want the queries in.</li>
+      <li>Click <b>Share</b> and add this email as <b>Editor</b>:
+        <div class="sa"><code id="saEmail">loading…</code><button id="copySa" class="mini">Copy</button></div>
+      </li>
+      <li>Paste the Sheet link here:</li>
+    </ol>
+    <input id="sheetInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/…">
+    <button id="connectBtn" class="btn primary full">Connect Sheet</button>
+    <div id="setupMsg" class="msg"></div>
+    <button id="skipSetup" class="link">← Back</button>
+  </section>
+
+  <!-- Main -->
+  <section id="main" class="hidden">
+    <div class="master" id="master">
+      <div>
+        <div class="master-title" id="masterTitle">Recording is OFF</div>
+        <div class="master-desc" id="masterDesc"></div>
+      </div>
+      <label class="switch big"><input type="checkbox" id="recToggle"><span></span></label>
+    </div>
+    <div id="recOnly">
+    <div class="loc-row" id="locRow">
+      <span id="locText">Checking location…</span>
+      <button id="locChange" class="mini-link">Change</button>
+    </div>
+    <div class="sheet-row">
+      <span class="dot" id="sheetDot"></span>
+      <span id="sheetName" class="sheet-name">No sheet</span>
+      <a id="openSheet" class="mini-link" target="_blank" rel="noopener">Open</a>
+      <button id="changeSheet" class="mini-link">Change</button>
+      <button id="dropSheet" class="mini-link">Disconnect</button>
+    </div>
+
+    <div class="label">Platforms</div>
+    <div class="plats">
+      <label class="plat" id="platChatgpt">
+        <input type="checkbox" id="pfChatgpt">
+        <span class="pname">ChatGPT</span>
+        <span class="pdesc">queries + sources + citations</span>
+      </label>
+      <label class="plat" id="platGemini">
+        <input type="checkbox" id="pfGemini">
+        <span class="pname">Gemini</span>
+        <span class="pdesc">sources + citations</span>
+      </label>
+    </div>
+
+    <div class="auto">
+      <div>
+        <div class="auto-title">Auto-capture</div>
+        <div class="auto-desc" id="autoDesc"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="autoToggle"><span></span></label>
+    </div>
+
+    <button id="captureBtn" class="btn primary full">Capture last answer</button>
+    <div id="captureMsg" class="msg"></div>
+
+    </div>
+    <div id="tabInfo" class="tabinfo"></div>
+    <div id="lastCard"></div>
+
+    <div class="row two">
+      <button id="xlsxBtn" class="btn full">⬇ Excel report</button>
+      <button id="dashBtn" class="btn full">Dashboard</button>
+    </div>
+    <div id="xlsxMsg" class="msg"></div>
+  </section>
+
+  <script src="../src/config.js"></script>
+  <script src="../src/rows.js"></script>
+  <script src="../src/xlsx.js"></script>
+  <script src="../src/countries.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

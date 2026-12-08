@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team setup · Fanout Radar</title>
+  <meta name="description" content="How a team installs Fanout Radar, splits a research project and combines the results.">
+  <link rel="icon" href="/icon128.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/"><img src="/icon128.png" alt="" width="28" height="28">Fanout Radar</a>
+    <div class="links">
+      <a href="#install">Install</a>
+      <a href="#project">Run a project</a>
+      <a href="#together">Work together</a>
+      <a href="#updates">Updates</a>
+      <a class="btn sm primary" href="/fanout-radar-extension.zip" download>Download</a>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <span class="eyebrow">Team setup</span>
+    <h1>One tool, many people.</h1>
+    <p class="lead">Everyone installs their own copy and uses their own ChatGPT login. Each person’s captures stay on their own computer. When you split a project, you combine the results in Excel or in one shared Google Sheet.</p>
+  </header>
+
+  <section class="band" id="install">
+    <h2>1 · Each person installs it (2 minutes)</h2>
+    <div class="sheet-grid">
+      <ol class="install">
+        <li><a href="/fanout-radar-extension.zip" download>Download the extension</a> and unzip it. Keep the folder somewhere permanent, such as Documents: Chrome runs the extension from it.</li>
+        <li>Open <code>chrome://extensions</code> and switch on <b>Developer mode</b> (top right).</li>
+        <li>Click <b>Load unpacked</b> and select the <code>fanout-radar-extension</code> folder.</li>
+        <li>Pin it (puzzle icon → pin), then <b>reload</b> any open ChatGPT or Gemini tab.</li>
+        <li>Log in to <b>chatgpt.com</b> with your own account. A free account works.</li>
+      </ol>
+      <div class="check">
+        <h3>What each person needs</h3>
+        <ul class="install">
+          <li>Google Chrome on a desktop or laptop</li>
+          <li>Their own ChatGPT account (Gemini optional)</li>
+          <li>Nothing else: no keys, no proxy, no paid plan</li>
+        </ul>
+        <p class="fine">Recording is <b>off</b> by default, so nobody’s daily chats are collected. It only records when someone switches it on, or during a Batch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="project">
+    <h2>2 · Run a client project</h2>
+    <p>For example, a Malaysian client website. The steps are the same for any country.</p>
+    <div class="grid3">
+      <div class="step"><span class="num">1</span><h3>Load the prompts</h3><p>Dashboard → <b>Batch</b>. Paste the client’s topic Sheet link and pick the tab. Category, Topic and Keyword columns are found by name. You only need view access to the Sheet.</p></div>
+      <div class="step"><span class="num">2</span><h3>Set the country</h3><p><b>Target country</b> → the client’s country → <b>Real location (exact)</b>. Prompts go out unchanged from a free address in that country. Tick <b>Use Temporary Chat</b> so your own ChatGPT memory doesn’t change the results.</p></div>
+      <div class="step"><span class="num">3</span><h3>Test, then run</h3><p>Set <b>Runs per prompt</b> to 2–3 and try <b>5 prompts</b> first. Check that <b>Searched From</b> shows the right country and the sources are local. Then run the rest in chunks of 20–30.</p></div>
+    </div>
+    <div class="note">
+      <b>If no free proxy works for the country</b> (common for small countries such as Malaysia), choose <b>Tell ChatGPT the country</b>. It adds “I’m based in …” to each prompt. It always works and still gives local queries; the report marks those rows as <i>told</i>, not <i>real IP</i>. Tell the client which mode you used.
+    </div>
+  </section>
+
+  <section class="band" id="together">
+    <h2>3 · Split the work and combine the results</h2>
+    <p>Give each person a range of prompts with <b>From prompt #</b> and <b>To prompt #</b> in Batch. For example, Person A runs 1–20 and Person B runs 21–40. Everyone uses the <b>same country mode</b> and the <b>same runs per prompt</b>, so the numbers can be compared.</p>
+    <div class="cols two">
+      <div>
+        <h3>Option A · Excel <span class="pill">simplest</span></h3>
+        <p>Each person goes to Insights → <b>⬇ Download Excel report</b> → <b>Last batch only</b> and sends the file to the team lead, who combines the files.</p>
+      </div>
+      <div>
+        <h3>Option B · one shared Google Sheet <span class="pill">combines automatically</span></h3>
+        <p>The team lead makes one results Sheet and shares it as <b>Editor</b> with the email below. Each person clicks the extension icon → <b>Connect</b> and pastes the same link. All answers land in that Sheet, and duplicates are skipped.</p>
+        <div class="sa"><code id="saEmail">loading…</code><button class="btn sm" id="copySa">Copy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="updates">
+    <h2>4 · Updates and good habits</h2>
+    <div class="cols">
+      <div><b>Getting a new version</b><p>Updates aren’t automatic. Download the new zip, replace the old folder’s contents, then click <b>↻ reload</b> on Fanout Radar in <code>chrome://extensions</code>. Current version: <b id="ver">v2.5.0</b>.</p></div>
+      <div><b>Don’t all use the same country at once</b><p>Free proxies for small countries are few. If several people run “Real location” for the same country together, it gets slow or fails. Let one person run the real-location batches.</p></div>
+      <div><b>Keep the tab open</b><p>During a batch, keep the ChatGPT tab open and the computer awake. If ChatGPT says you’ve sent too many messages, pause and continue later from the next prompt number.</p></div>
+    </div>
+    <h3 class="sub">Team lead checklist</h3>
+    <ul class="install checklist">
+      <li>Share the client’s topic Sheet with the team (view access is enough)</li>
+      <li>Decide the country mode, runs per prompt and who runs which prompt numbers</li>
+      <li>Pick how results come back: Excel files or one shared results Sheet</li>
+      <li>Make sure everyone is on the same extension version</li>
+      <li>Check the first 5-prompt test before the full run</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <span><a href="/">← Fanout Radar home</a></span>
+    <span>Not affiliated with OpenAI or Google.</span>
+  </footer>
+
+  <script>
+    fetch('/api/info').then(r => r.json()).then(j => {
+      document.getElementById('saEmail').textContent = j.serviceAccountEmail || 'Server not connected to Google yet';
+      if (j.version) document.getElementById('ver').textContent = 'v' + j.version;
+    }).catch(() => { document.getElementById('saEmail').textContent = 'Could not load'; });
+    document.getElementById('copySa').onclick = () => {
+      navigator.clipboard.writeText(document.getElementById('saEmail').textContent);
+      document.getElementById('copySa').textContent = 'Copied';
+    };
+  </script>
+</body>
+</html>

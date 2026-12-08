@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fanout Radar</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="" width="24" height="24">
+      <div>
+        <div class="name">Fanout Radar</div>
+        <div class="tag">Real AI search queries · any niche</div>
+      </div>
+    </div>
+    <div id="sheetStatus" class="sheet-status" title="Google Sheet connection"></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="live">Live</button>
+    <button class="tab" data-tab="batch">Batch</button>
+    <button class="tab" data-tab="history">History</button>
+    <button class="tab" data-tab="insights">Insights</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+    <!-- LIVE -->
+    <section id="tab-live" class="panel active">
+      <div class="hint" id="liveHint">Ask ChatGPT or Gemini anything that needs the web. What it really searches appears here live.</div>
+      <div id="liveCard"></div>
+      <div class="row gap">
+        <button class="btn ghost" id="scanSaved" title="Recover sources & citations from an older chat">Scan this saved chat</button>
+      </div>
+      <p class="fine">Tip: ChatGPT removes the queries from saved chats, so only answers you watch live (or run in Batch) keep their fan-outs. Scanning a saved chat recovers its sources and citations.</p>
+    </section>
+
+    <!-- BATCH -->
+    <section id="tab-batch" class="panel">
+      <label class="lbl">Where are your prompts?</label>
+      <div class="seg" id="srcMode">
+        <button class="segb active" data-m="sheet">Google Sheet link</button>
+        <button class="segb" data-m="paste">Type / paste</button>
+      </div>
+      <div id="sheetSrc">
+        <div class="row gap">
+          <input id="srcUrl" type="url" placeholder="Paste a Google Sheet link (any sheet you can open)">
+          <button class="btn" id="srcLoad">Load</button>
+        </div>
+        <div id="srcPick" class="hidden">
+          <div class="grid2">
+            <div><label class="lbl">Tab</label><select id="srcTab"></select></div>
+            <div><label class="lbl">Only this <span id="srcFilterName">category</span></label><select id="srcFilter"><option value="">All rows</option></select></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">From prompt #</label><input id="srcFrom" type="number" min="1" value="1"></div>
+            <div><label class="lbl">To prompt #</label><input id="srcTo" type="number" min="1" placeholder="last"></div>
+          </div>
+        </div>
+        <div id="srcInfo" class="fine">Uses your own Google login: no sharing needed. Works with any layout; the columns are detected automatically.</div>
+      </div>
+      <textarea id="batchInput" rows="6" class="hidden" placeholder="One prompt per line.
+
+Or paste rows from a spreadsheet WITH the header row, then build the prompt from columns below."></textarea>
+      <div id="batchDetect" class="fine"></div>
+
+      <div id="templateWrap" class="hidden">
+        <label class="lbl">Prompt template <span class="muted">· use {Column name}</span></label>
+        <input id="batchTemplate" type="text" value="">
+        <div id="templateCols" class="chips"></div>
+      </div>
+
+      <label class="lbl">Run on</label>
+      <div class="seg" id="batchPlatform">
+        <button class="segb active" data-p="chatgpt">ChatGPT</button>
+        <button class="segb" data-p="gemini">Gemini</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl">Runs per prompt</label>
+          <select id="batchRuns">
+            <option value="1">1 run</option><option value="2">2 runs</option><option value="3" selected>3 runs</option>
+            <option value="5">5 runs</option><option value="10">10 runs</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Pause between runs</label>
+          <select id="batchDelay">
+            <option value="8">8 sec</option><option value="15" selected>15 sec</option><option value="30">30 sec</option><option value="60">60 sec</option>
+          </select>
+        </div>
+      </div>
+      <label class="lbl">Target country <span class="muted">· the client’s market</span></label>
+      <select id="batchMarket"></select>
+      <div class="method hidden" id="methodBox">
+        <label id="mReal"><input type="radio" name="method" value="real"><span><b>Real location (exact)</b>: searches from a real internet address in <span class="mName"></span>. Your prompt is sent exactly as written, like a real local user. <span class="muted" id="mRealNote"></span></span></label>
+        <label id="mHint"><input type="radio" name="method" value="hint"><span><b>Tell ChatGPT the country (free)</b>: adds “I’m based in <span class="mName"></span>.” Close, but the country name shows up in more queries.</span></label>
+      </div>
+      <div id="marketHelp" class="fine"></div>
+      <details class="adv">
+        <summary>Search location (VPN / proxy)</summary>
+        <select id="batchLoc" class="locSel"></select>
+        <div id="batchLocNow" class="fine"></div>
+      </details>
+      <label class="check"><input type="checkbox" id="batchSearch" checked><span>Make sure ChatGPT searches the web <span class="muted">(adds “Search the web.”)</span></span></label>
+      <label class="check"><input type="checkbox" id="batchTemp" checked><span id="tempLabel">Use Temporary Chat <span class="muted">(Unpersonalized: ignores your memory, plugins and custom instructions; keeps your history clean)</span></span></label>
+
+      <div class="row gap">
+        <button class="btn primary" id="batchStart">Start batch</button>
+        <button class="btn" id="batchStop" disabled>Stop</button>
+      </div>
+      <div id="batchProgress" class="progress hidden"><div class="bar"><span id="batchBar"></span></div><div id="batchText" class="fine"></div></div>
+      <ol id="batchLog" class="log"></ol>
+      <p class="fine">Keep this panel open while a batch runs. It uses the ChatGPT or Gemini tab in this window. Multiple runs show which fan-outs are <b>stable</b> (appear every time) and which are random. Check the Insights tab afterwards.</p>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="panel">
+      <div class="row gap">
+        <input id="histSearch" type="search" placeholder="Filter by prompt, query or domain…">
+        <select id="histPlatform" style="width:auto"><option value="">All</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select>
+      </div>
+      <div class="row gap wrap">
+        <button class="btn sm" id="syncUnsynced">↑ Send to Google Sheet</button>
+        <button class="btn sm primary" id="xlsxHist">⬇ Excel</button>
+        <button class="btn sm" id="csvFanouts">CSV: fan-outs</button>
+        <button class="btn sm" id="csvSources">CSV: sources</button>
+        <button class="btn sm" id="copyTsv" title="Paste straight into any Google Sheet">Copy for Sheets</button>
+        <button class="btn sm danger" id="clearAll">Clear</button>
+      </div>
+      <div id="histStats" class="fine"></div>
+      <div id="histList"></div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="tab-insights" class="panel">
+      <div class="hint">How often each fan-out appears across runs of the same prompt, and which websites the AI reads and cites.</div>
+      <div class="exportbox">
+        <button class="btn primary" id="xlsxAll">⬇ Download Excel report</button>
+        <select id="xlsxScope"><option value="all">All answers</option><option value="batch">Last batch only</option><option value="today">Today only</option></select>
+        <div class="fine">One .xlsx file with 4 tabs: Fan-Out Frequency, Fan-Out Queries, Sources, Top Domains. Opens in Excel or Google Sheets (File → Import).</div>
+      </div>
+      <div class="row gap wrap">
+        <button class="btn sm" id="csvFreq">CSV: frequency</button>
+        <button class="btn sm" id="syncFreq">↑ Send frequency to Google Sheet</button>
+      </div>
+      <div id="insightsTop"></div>
+      <div id="insightsList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="panel">
+      <h3>Search location</h3>
+      <div id="locNow" class="locnow">Checking where ChatGPT sees you…</div>
+      <p class="fine">ChatGPT and Gemini answer for the country of your <b>internet address</b>. Incognito and Temporary Chat don't change it. To search from another country, add a proxy for that country (from any proxy provider) and select it. Only ChatGPT and Gemini go through it; the rest of your browsing stays normal.</p>
+      <label class="lbl">Search from</label>
+      <div class="row gap"><select id="setLoc" class="locSel"></select><button class="btn" id="locCheck">Check</button></div>
+      <div class="acct" id="acctBox">
+        <div class="acct-h">Proxy account: one login, every country <span id="acctState" class="b"></span></div>
+        <p class="fine">Most residential proxy providers let you choose the country inside the username, e.g. <code>myname-country-{country}</code>. Type <code>{country}</code> where the country code goes (<code>{COUNTRY}</code> for capitals) and Fanout Radar fills in us, my, sg… for each batch.</p>
+        <div class="grid2">
+          <div><label class="lbl">Host</label><input id="acHost" type="text" placeholder="gate.provider.com"></div>
+          <div><label class="lbl">Port</label><input id="acPort" type="text" placeholder="7000"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="lbl">Username</label><input id="acUser" type="text" autocomplete="off" placeholder="myname-country-{country}"></div>
+          <div><label class="lbl">Password</label><input id="acPass" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="lbl">Type</label><select id="acScheme"><option value="http">HTTP</option><option value="https">HTTPS</option></select></div>
+          <div><label class="lbl">Test with</label><select id="acTest"></select></div>
+        </div>
+        <div class="row gap"><button class="btn primary" id="acSave">Save &amp; test</button><button class="btn" id="acDel">Remove</button><span id="acMsg" class="fine"></span></div>
+      </div>
+      <div id="proxyList" class="plist"></div>
+      <details class="adv" id="proxyAdd">
+        <summary>+ Add a single proxy for one country</summary>
+        <div class="grid2">
+          <div><label class="lbl">Country</label><select id="pxCountry"></select></div>
+          <div><label class="lbl">Type</label><select id="pxScheme"><option value="http">HTTP</option><option value="https">HTTPS</option><option value="socks5">SOCKS5 (no password)</option></select></div>
+        </div>
+        <div class="grid2">
+          <div><label class="lbl">Host</label><input id="pxHost" type="text" placeholder="my.proxy-provider.com"></div>
+          <div><label class="lbl">Port</label><input id="pxPort" type="number" placeholder="8000"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="lbl">Username <span class="muted">(optional)</span></label><input id="pxUser" type="text" autocomplete="off"></div>
+          <div><label class="lbl">Password <span class="muted">(optional)</span></label><input id="pxPass" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="row gap"><button class="btn primary" id="pxSave">Add &amp; check</button><span id="pxMsg" class="fine"></span></div>
+        <p class="fine">Use residential proxies where possible. ChatGPT often blocks cheap data-center IPs. Proxy details stay on this computer and are never sent to the Fanout Radar server.</p>
+      </details>
+
+      <h3>Google Sheet <span class="muted">(optional)</span></h3>
+      <p class="fine">Not needed: you can always download an Excel report from Insights. Connect a Sheet only if you want every answer sent there automatically.</p>
+      <ol class="steps">
+        <li>In your Google Sheet click <b>Share</b> and add <code id="saEmail">…</code> <button class="link" id="copySa">(copy)</button> as <b>Editor</b>.</li>
+        <li>Paste the Sheet link below and click <b>Connect</b>.</li>
+      </ol>
+      <label class="lbl">Google Sheet link</label>
+      <input id="setSheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/…">
+      <div class="row gap">
+        <button class="btn" id="testHook">Connect</button>
+        <span id="hookResult" class="fine"></span>
+      </div>
+      <label class="check"><input type="checkbox" id="setAutoSync"><span>Send every saved answer to the Sheet automatically</span></label>
+
+      <div class="grid3">
+        <div><label class="lbl">Fan-outs tab</label><input id="setFanTab" type="text"></div>
+        <div><label class="lbl">Sources tab</label><input id="setSrcTab" type="text"></div>
+        <div><label class="lbl">Frequency tab</label><input id="setFreqTab" type="text"></div>
+      </div>
+
+      <h3>Capture</h3>
+      <label class="check"><input type="checkbox" id="setAuto"><span>Auto-capture <span class="muted">(off = answers wait for the Capture button)</span></span></label>
+      <label class="check"><input type="checkbox" id="setPfChatgpt"><span>ChatGPT <span class="muted">(fan-out queries, sources, citations)</span></span></label>
+      <label class="check"><input type="checkbox" id="setPfGemini"><span>Gemini <span class="muted">(sources + citations; Gemini hides its queries)</span></span></label>
+      <label class="check"><input type="checkbox" id="setWidget"><span>Show the floating widget on ChatGPT / Gemini</span></label>
+      <label class="check"><input type="checkbox" id="setImages"><span>Include image searches in Sheet / exports <span class="muted">(queries ChatGPT uses to find pictures)</span></span></label>
+
+      <h3>Your website <span class="muted">(optional)</span></h3>
+      <label class="lbl">Domains to track <span class="muted">· comma separated: shows if the AI reads or cites them</span></label>
+      <input id="setTargets" type="text" placeholder="yourbrand.com, competitor.com">
+
+      <details class="adv">
+        <summary>Advanced: use your own Apps Script instead</summary>
+        <p class="fine">Only if you can’t share the sheet with the email above. Paste <button class="link" id="copyScript">the receiver script</button> into Extensions → Apps Script, deploy as a Web app (access: Anyone), then fill these in and clear the Sheet link.</p>
+        <label class="lbl">Apps Script Web App URL</label>
+        <input id="setWebhook" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+        <label class="lbl">Secret key</label>
+        <input id="setSecret" type="text" placeholder="same as SECRET in Code.gs">
+      </details>
+
+      <div class="row gap"><button class="btn primary" id="saveSettings">Save settings</button><span id="saveResult" class="fine"></span></div>
+      <p class="fine">Captures are stored in this browser. They are sent only to the Google Sheet you connect, through the Fanout Radar server that writes the rows.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="../src/config.js"></script>
+  <script src="../src/rows.js"></script>
+  <script src="../src/xlsx.js"></script>
+  <script src="../src/countries.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
